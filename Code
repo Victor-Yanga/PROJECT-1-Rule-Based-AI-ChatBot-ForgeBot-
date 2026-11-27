@@ -1,0 +1,100 @@
+"""
+DecodeLabs AI Internship - Project 1: Rule-Based AI Chatbot
+Author: Victor Usoh
+
+How it works (the IPO model):
+    INPUT   -> read what the user types and clean it (lowercase, trim, no punctuation)
+    PROCESS -> look the cleaned text up in a dictionary of known intents
+    OUTPUT  -> print the matching reply, or a fallback if nothing matches
+The loop repeats until the user types an exit command.
+"""
+
+import string
+
+# ---------------------------------------------------------------
+# KNOWLEDGE BASE: each intent has trigger phrases and one reply.
+# ---------------------------------------------------------------
+INTENTS = {
+    "greeting": {
+        "triggers": ["hello", "hi", "hey", "good morning", "good afternoon", "good evening"],
+        "reply": "Hello! I'm ForgeBot, the assistant for Niger Delta SkillForge. How can I help you today?",
+    },
+    "how_are_you": {
+        "triggers": ["how are you", "how are you doing", "how is it going", "whats up"],
+        "reply": "I'm running well, thank you! Ready to help. What would you like to know?",
+    },
+    "about_bot": {
+        "triggers": ["who are you", "what is your name", "your name", "what are you"],
+        "reply": "I'm ForgeBot, a rule-based chatbot. I answer using fixed rules, so every reply is predictable and traceable.",
+    },
+    "about_skillforge": {
+        "triggers": ["what is skillforge", "about skillforge", "tell me about skillforge"],
+        "reply": "Niger Delta SkillForge is a youth development initiative that helps young people in the Niger Delta build practical digital and AI skills.",
+    },
+    "founder": {
+        "triggers": ["who founded skillforge", "who started skillforge", "founder", "who is the founder"],
+        "reply": "Niger Delta SkillForge was founded by Victor Usoh.",
+    },
+    "services": {
+        "triggers": ["services", "what do you offer", "what do you do", "what can you do"],
+        "reply": "SkillForge offers practical AI and digital skills training for young people, and AI-assisted operations support for small teams and organisations.",
+    },
+    "location": {
+        "triggers": ["where are you based", "where are you", "location"],
+        "reply": "SkillForge is based in Oron, Akwa Ibom State, Nigeria.",
+    },
+    "help": {
+        "triggers": ["help", "what can i ask", "options"],
+        "reply": "You can greet me, or ask: what is skillforge, who founded skillforge, what do you offer, or where are you based. Type 'exit' to leave.",
+    },
+    "thanks": {
+        "triggers": ["thanks", "thank you", "thank you so much"],
+        "reply": "You're welcome! Happy to help.",
+    },
+}
+
+EXIT_COMMANDS = {"exit", "quit", "bye", "goodbye"}
+FALLBACK = "Sorry, I don't understand that yet. Type 'help' to see what I can answer."
+
+
+def sanitize(text):
+    """Phase 1: normalise input so 'Hello!', ' HELLO ' and 'hello' all match."""
+    text = text.lower().strip()
+    return text.translate(str.maketrans("", "", string.punctuation))
+
+
+def build_responses(intents):
+    """Flatten the intents into one dictionary: trigger phrase -> reply."""
+    responses = {}
+    for intent in intents.values():
+        for trigger in intent["triggers"]:
+            responses[sanitize(trigger)] = intent["reply"]
+    return responses
+
+
+RESPONSES = build_responses(INTENTS)
+
+
+def main():
+    print("ForgeBot: Hi! Ask me about Niger Delta SkillForge. Type 'help' for ideas or 'exit' to quit.")
+    while True:  # the heartbeat: runs until the exit command
+        try:
+            user_input = sanitize(input("You: "))
+        except (EOFError, KeyboardInterrupt):
+            print("\nForgeBot: Goodbye!")
+            break
+
+        if user_input in EXIT_COMMANDS:  # exit strategy: clean break
+            print("ForgeBot: Goodbye! Thanks for chatting.")
+            break
+
+        if not user_input:  # ignore empty input
+            print("ForgeBot: Please type something so I can help.")
+            continue
+
+        reply = RESPONSES.get(user_input, FALLBACK)  # lookup + fallback in one step
+        print(f"ForgeBot: {reply}")
+
+
+if __name__ == "__main__":
+    main()
